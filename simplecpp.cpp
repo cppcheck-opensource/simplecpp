@@ -1069,7 +1069,8 @@ void simplecpp::TokenList::readfile(Stream &stream, const std::string &filename,
 
         if (cback() && cback()->location.line == location.line && cback()->previous && cback()->previous->op == '#') {
             const Token* const ppTok = cback()->previous;
-            if (ppTok->next && (ppTok->next->str() == "error" || ppTok->next->str() == "warning")) {
+            // #error/#warning directive => '#' is the first token on the line (not the stringizing operator in a #define)
+            if (ppTok->next && (ppTok->next->str() == "error" || ppTok->next->str() == "warning") && isLastLinePreprocessor(2) == ppTok) {
                 readErrorText(stream, ch, location);
                 continue;
             }
